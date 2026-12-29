@@ -1,4 +1,4 @@
-"""Penyimpanan data polling (SQLite), agar polling tidak hilang saat bot restart."""
+
 import json
 import sqlite3
 
@@ -64,13 +64,13 @@ def close_poll(poll_id):
 
 
 def toggle_vote(poll_id, user_id, option, multi):
-    """Klik pertama = memilih, klik lagi = batal. Mengembalikan True jika jadi memilih."""
+
     key = (poll_id, user_id, option)
     with db:
         if db.execute("SELECT 1 FROM votes WHERE poll_id=? AND user_id=? AND option=?", key).fetchone():
             db.execute("DELETE FROM votes WHERE poll_id=? AND user_id=? AND option=?", key)
             return False
-        if not multi:  # pilihan tunggal: hapus pilihan lama
+        if not multi:  
             db.execute("DELETE FROM votes WHERE poll_id=? AND user_id=?", (poll_id, user_id))
         db.execute("INSERT INTO votes (poll_id, user_id, option) VALUES (?,?,?)", key)
     return True

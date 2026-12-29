@@ -1,4 +1,4 @@
-"""Bot Discord Polling Board ala WhatsApp. Jalankan: python bot.py"""
+
 import asyncio
 import collections
 import re
@@ -15,7 +15,7 @@ from graph import buat_diagram
 MAKS_OPSI = 10
 HIJAU = discord.Color(0x25D366)
 TANPA_MENTION = discord.AllowedMentions.none()
-kunci = collections.defaultdict(asyncio.Lock)  # satu kunci per polling
+kunci = collections.defaultdict(asyncio.Lock)  
 
 
 def aman(teks):
@@ -23,7 +23,7 @@ def aman(teks):
 
 
 def baca_durasi(teks):
-    """'30m', '2j', '1h 12j' -> detik. h=hari, j=jam, m=menit, d=detik."""
+
     teks = teks.lower().replace(" ", "")
     if not re.fullmatch(r"(\d+[hjmd])+", teks):
         return None
@@ -38,7 +38,7 @@ def bar(nilai, total, panjang=14):
     return f"`{'█' * isi}{'░' * (panjang - isi)}` {persen:.0f}%"
 
 
-# ---------------- Papan polling ----------------
+
 class Papan(ui.LayoutView):
     def __init__(self, poll, gambar=None):
         super().__init__(timeout=None)
@@ -59,7 +59,7 @@ class Papan(ui.LayoutView):
                 kotak.add_item(ui.TextDisplay(teks))
             else:
                 tombol = ui.Button(label=str(i + 1), emoji="☑️", style=discord.ButtonStyle.secondary,
-                                   custom_id=f"poll:{poll['id']}:v:{i}")
+                                custom_id=f"poll:{poll['id']}:v:{i}")
                 tombol.callback = self.pilih(i)
                 kotak.add_item(ui.Section(teks, accessory=tombol))
 
@@ -82,7 +82,7 @@ class Papan(ui.LayoutView):
             daftar.append(("Akhiri", "⏹️", "akhiri", self.akhiri))
         for label, emoji, kode, fungsi in daftar:
             tombol = ui.Button(label=label, emoji=emoji, custom_id=f"poll:{poll['id']}:{kode}",
-                               style=discord.ButtonStyle.primary)
+                            style=discord.ButtonStyle.primary)
             tombol.callback = fungsi
             baris.add_item(tombol)
         if daftar:
@@ -194,7 +194,6 @@ class HalamanPendapat(ui.LayoutView):
         return callback
 
 
-# ---------------- Form pembuatan ----------------
 def ya_tidak():
     return [discord.SelectOption(label="Ya", value="1"), discord.SelectOption(label="Tidak", value="0")]
 
@@ -204,14 +203,14 @@ class FormPolling(ui.Modal, title="Buat Polling"):
         super().__init__()
         self.judul = ui.TextInput(max_length=200)
         self.opsi = ui.TextInput(style=discord.TextStyle.paragraph, max_length=900,
-                                 placeholder="Bisa\nTidak Bisa\nSedang Sakit")
+                                placeholder="Bisa\nTidak Bisa\nSedang Sakit")
         self.durasi = ui.TextInput(max_length=20)
         self.komentar = ui.Select(options=ya_tidak())
         self.multi = ui.Select(options=ya_tidak())
         self.add_item(ui.Label(text="Judul polling", component=self.judul))
         self.add_item(ui.Label(text="Pilihan (2-10, satu per baris)", component=self.opsi))
         self.add_item(ui.Label(text="Lama polling", component=self.durasi,
-                               description="m=menit, j=jam, h=hari. Contoh: 30m, 2j, 1h12j"))
+                            description="m=menit, j=jam, h=hari. Contoh: 30m, 2j, 1h12j"))
         self.add_item(ui.Label(text="Izinkan peserta berkomentar?", component=self.komentar))
         self.add_item(ui.Label(text="Boleh memilih lebih dari satu?", component=self.multi))
 
@@ -260,13 +259,13 @@ class FormPolling(ui.Modal, title="Buat Polling"):
         await interaction.followup.send("✅ Polling berhasil dibuat.", ephemeral=True)
 
 
-# ---------------- Penutupan ----------------
+
 async def tutup_polling(poll_id):
     async with kunci[poll_id]:
         poll = db.get_poll(poll_id)
         if not poll or poll["closed"]:
             return
-        db.close_poll(poll_id)  # suara langsung dikunci
+        db.close_poll(poll_id)  
         poll["closed"] = 1
         poll["ends_at"] = min(poll["ends_at"], int(time.time()))
         jumlah = db.counts(poll_id, len(poll["options"]))
@@ -291,14 +290,14 @@ class BotPolling(discord.Client):
         self.tree = app_commands.CommandTree(self)
 
     async def setup_hook(self):
-        # Aktifkan kembali tombol polling lama setelah restart
+
         for poll_id in db.all_poll_ids():
             poll = db.get_poll(poll_id)
             if poll is None:
                 continue
             self.add_view(Papan(poll), message_id=poll["message_id"])
         guild_id = config.GUILD_ID
-        if guild_id:  # sinkron ke satu server: perintah langsung muncul
+        if guild_id:  
             guild = discord.Object(int(guild_id))
             self.tree.copy_global_to(guild=guild)
             await self.tree.sync(guild=guild)
@@ -321,7 +320,7 @@ async def cek_waktu():
     for poll_id in db.expired_poll_ids(int(time.time())):
         try:
             await tutup_polling(poll_id)
-        except Exception as e:  # satu polling gagal tidak menghentikan loop
+        except Exception as e:  
             print(f"Galat saat menutup polling {poll_id}: {e}")
 
 
